@@ -70,14 +70,15 @@ public final class MovieDatabase {
     }
 
     private HikariConfig getConfig(Properties props) {
-        String template = props.getProperty("JDBC_URL_TEMPLATE");
+        String host = props.getProperty("DB_HOST");
+        String port = props.getProperty("DB_PORT");
         String dbName = props.getProperty("DB_NAME");
-        String url = String.format(template, dbName);
+        String jdbcUrl = String.format("jdbc:postgresql://%s:%s/%s", host, port, dbName);
         HikariConfig config = new HikariConfig();
-        config.setJdbcUrl(url);
+        config.setJdbcUrl(jdbcUrl);
         config.setDriverClassName("org.postgresql.Driver");
-        config.setUsername(props.getProperty("USERNAME"));
-        config.setPassword(props.getProperty("PASSWORD"));
+        config.setUsername(props.getProperty("DB_USERNAME"));
+        config.setPassword(props.getProperty("DB_PASSWORD"));
         config.setMaximumPoolSize(10);
         config.setMinimumIdle(2);
         config.setConnectionTimeout(300_000);
@@ -85,7 +86,8 @@ public final class MovieDatabase {
         return config;
     }
 
-    public Connection getConnection() throws SQLException {
+
+    private Connection getConnection() throws SQLException {
         return dataSource.getConnection(); // pooled connection
     }
     private int executeUpdate(String sql, SQLConsumer<PreparedStatement> parameterSetter) {
