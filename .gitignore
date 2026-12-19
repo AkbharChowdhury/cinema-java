@@ -6,3 +6,4 @@ out/production/cinema_java
 cinema_java.iml
 src/Main.java
 src/TestApp.java
+out/production/cinema-java/config.env
