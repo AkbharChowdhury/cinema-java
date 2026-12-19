@@ -1,4 +1,5 @@
 import enums.MovieTable;
+
 import java.awt.BorderLayout;
 import java.awt.Checkbox;
 import java.awt.GridLayout;
@@ -9,6 +10,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.WindowConstants;
+
 import models.ButtonFactory;
 import models.Genre;
 import models.GenreSelectionUtils;
@@ -76,13 +78,17 @@ public class EditMovieForm extends JFrame {
         panel.add(middle, BorderLayout.CENTER);
         panel.add(btnUpdateMovie, BorderLayout.SOUTH);
         setContentPane(panel);
-        setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-        setSize(800, 400);
+
+        configureWindow();
 
         showOriginalSelectedGenres();
 
     }
 
+    private void configureWindow() {
+        setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+        setSize(800, 400);
+    }
 
     private void undoGenreSelection() {
         resetGenreSelection();

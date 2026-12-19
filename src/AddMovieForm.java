@@ -8,6 +8,7 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+
 import models.ButtonFactory;
 import models.Genre;
 import models.GenreCheckboxFactory;
@@ -52,14 +53,20 @@ public class AddMovieForm extends JFrame {
         setContentPane(panel);
         setDefaultCloseOperation(MainMenuState.getCloseOperation());
 
+        configureWindow();
+
+    }
+
+    private void configureWindow() {
         setSize(400, 400);
         WindowUtils.applyAutofocus.accept(txtTitle);
         setVisible(true);
 
     }
 
+
     private void handleAddMovie() {
-        if (!MovieFormValidator.validateForm(txtTitle, genreCheckboxes)){
+        if (!MovieFormValidator.validateForm(txtTitle, genreCheckboxes)) {
             return;
         }
         List<Genre> selectedGenres = GenreSelectionUtils.getSelectedGenres(genreCheckboxes, genres);
@@ -69,7 +76,7 @@ public class AddMovieForm extends JFrame {
             Messages.showError.accept("Could not add movie", "There was an error adding the movie");
             return;
         }
-        
+
         Messages.message.accept("Movie Added");
         WindowUtils.openMainMenu(this, mainMenu);
     }

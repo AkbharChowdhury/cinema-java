@@ -76,12 +76,8 @@ public class MainMenu extends JFrame implements ActionListener {
         buttonToolTips();
         tableProperties();
         comboBoxGenres.setModel(new DefaultComboBoxModel<>(new Vector<>(getGenres())));
-        setResizable(true);
-        setLayout(new BorderLayout());
-        setSize(800, 500);
-        setTitle("Admin Panel");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLocationRelativeTo(null);
+
+        configureWindow();
 
         JPanel top = new JPanel();
         top.add(new JLabel("Movie: "));
@@ -111,7 +107,18 @@ public class MainMenu extends JFrame implements ActionListener {
                 refreshTable();
             }
         });
+
+    }
+
+    private void configureWindow() {
+        setResizable(true);
+        setLayout(new BorderLayout());
+        setSize(800, 500);
+        setTitle("Admin Panel");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
         setVisible(true);
+
     }
 
     private List<String> getGenres() {

@@ -27,7 +27,9 @@ INSERT INTO genres(genre) VALUES
                               ('Horror'),
                               ('Mystery'),
                               ('Fantasy'),
+                              ('Thriller'),
                               ('Musical');
+
 
 
 -- unique genres
