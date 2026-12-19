@@ -11,7 +11,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Vector;
-import java.util.function.Supplier;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -29,6 +28,7 @@ import models.GenreSelectionUtils;
 import models.Messages;
 import models.Movie;
 import models.SearchMovies;
+import java.util.function.BooleanSupplier;
 
 public class MainMenu extends JFrame implements ActionListener {
     private final Map<Integer, EditMovieForm> openEditors = new HashMap<>();
@@ -142,7 +142,7 @@ public class MainMenu extends JFrame implements ActionListener {
     }
 
     private void editMovieAction() {
-        if (isSelectionRequired.get()) {
+        if (isSelectionRequired.getAsBoolean()) {
             showMovieRequiredMessage();
             return;
         }
@@ -184,7 +184,7 @@ public class MainMenu extends JFrame implements ActionListener {
     }
 
     private void removeMovieAction() {
-        if (isSelectionRequired.get()) {
+        if (isSelectionRequired.getAsBoolean()) {
             showMovieRequiredMessage();
             return;
         }
@@ -194,7 +194,7 @@ public class MainMenu extends JFrame implements ActionListener {
         removeMovie(movieId);
     }
 
-    private final Supplier<Boolean> isSelectionRequired = () -> table.getSelectedRow() == -1;
+    private final BooleanSupplier isSelectionRequired = () -> table.getSelectedRow() == -1;
 
     private int getSelectedMovieId() {
         try {

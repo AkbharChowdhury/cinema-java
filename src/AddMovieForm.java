@@ -29,7 +29,6 @@ public class AddMovieForm extends JFrame {
         genres = db.fetchAllGenres();
         mainMenu = mainMenuForm;
 
-//
         JPanel top = PanelFactory.leftFlowPanelWithPadding();
 
         JPanel middle = new JPanel();
@@ -50,9 +49,6 @@ public class AddMovieForm extends JFrame {
         panel.add(middle, BorderLayout.CENTER);
         panel.add(btnAddMovie, BorderLayout.SOUTH);
 
-
-//        panel.add(bottom, BorderLayout.SOUTH);
-
         setContentPane(panel);
         setDefaultCloseOperation(MainMenuState.getCloseOperation());
 
@@ -63,7 +59,9 @@ public class AddMovieForm extends JFrame {
     }
 
     private void handleAddMovie() {
-        if (!MovieFormValidator.validateForm(txtTitle, genreCheckboxes)) return;
+        if (!MovieFormValidator.validateForm(txtTitle, genreCheckboxes)){
+            return;
+        }
         List<Genre> selectedGenres = GenreSelectionUtils.getSelectedGenres(genreCheckboxes, genres);
         List<Integer> selectedGenreIds = GenreSelectionUtils.getSelectedGenreIds(selectedGenres);
         boolean hasAddedMovie = db.addMovieWithGenres(txtTitle.getText().trim(), new HashSet<>(selectedGenreIds));
@@ -71,6 +69,7 @@ public class AddMovieForm extends JFrame {
             Messages.showError.accept("Could not add movie", "There was an error adding the movie");
             return;
         }
+        
         Messages.message.accept("Movie Added");
         WindowUtils.openMainMenu(this, mainMenu);
     }
