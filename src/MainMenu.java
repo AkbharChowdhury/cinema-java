@@ -225,6 +225,7 @@ public class MainMenu extends JFrame implements ActionListener {
     private void removeMovie(int movieId) {
         if (!Messages.hasConfirmed.apply("Are you sure you want to remove this movie?")) return;
         deleteMovie(movieId);
+        comboBoxGenres.setModel(new DefaultComboBoxModel<>(new Vector<>(getGenres())));
     }
 
     private void deleteMovie(int movieId) {
