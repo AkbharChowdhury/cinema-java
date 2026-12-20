@@ -174,11 +174,11 @@ public class MainMenu extends JFrame implements ActionListener {
             return;
         }
 
-        openMovie(movieId);
+        createEditMovieForm(movieId);
     }
 
-    private void openMovie(int movieId) {
-        EditMovieForm form = new EditMovieForm(this, movieId);
+    private void createEditMovieForm(int movieId) {
+        var form = new EditMovieForm(this, movieId);
         openEditors.put(movieId, form);
         form.addWindowListener(new WindowAdapter() {
             @Override

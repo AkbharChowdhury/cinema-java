@@ -1,13 +1,16 @@
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import interfaces.SQLConsumer;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
+
 import models.Genre;
 import models.Movie;
 import models.MovieFormValidator;
@@ -58,7 +61,7 @@ public final class MovieDatabase {
             // Shutdown hook
             Runtime.getRuntime().addShutdownHook(new Thread(this::closeConnection));
         } catch (Exception ex) {
-            System.err.println("There was an error establishing a connection " + ex.getMessage());
+            System.err.printf("Sorry, unable to establish a connection: please see below for more details: \n%s%n", ex.getMessage());
         }
     }
 
@@ -70,19 +73,26 @@ public final class MovieDatabase {
     }
 
     private HikariConfig getConfig(Properties props) {
-        String host = props.getProperty("DB_HOST");
-        String port = props.getProperty("DB_PORT");
-        String dbName = props.getProperty("DB_NAME");
-        String jdbcUrl = String.format("jdbc:postgresql://%s:%s/%s", host, port, dbName);
+        final String host = props.getProperty(DatabaseConstants.HOST);
+        final String port = props.getProperty(DatabaseConstants.PORT);
+        final String name = props.getProperty(DatabaseConstants.NAME);
+
+        final String jdbcUrl = String.format(
+                "jdbc:postgresql://%s:%s/%s", host, port, name
+        );
+
         HikariConfig config = new HikariConfig();
+
         config.setJdbcUrl(jdbcUrl);
         config.setDriverClassName("org.postgresql.Driver");
-        config.setUsername(props.getProperty("DB_USERNAME"));
-        config.setPassword(props.getProperty("DB_PASSWORD"));
+        config.setUsername(props.getProperty(DatabaseConstants.USERNAME));
+        config.setPassword(props.getProperty(DatabaseConstants.PASSWORD));
+
         config.setMaximumPoolSize(10);
         config.setMinimumIdle(2);
         config.setConnectionTimeout(300_000);
         config.setLeakDetectionThreshold(300_000);
+
         return config;
     }
 
@@ -90,6 +100,7 @@ public final class MovieDatabase {
     private Connection getConnection() throws SQLException {
         return dataSource.getConnection(); // pooled connection
     }
+
     private int executeUpdate(String sql, SQLConsumer<PreparedStatement> parameterSetter) {
         try (var con = getConnection();
              var stmt = con.prepareStatement(sql)) {
@@ -101,35 +112,53 @@ public final class MovieDatabase {
     }
 
     public List<String> fetchAvailableGenres() {
-        return queryBuilder.query(FETCH_AVAILABLE_GENRES_SQL, rs -> WordUtils.capitalizeFully(rs.getString(1)));
+        return queryBuilder.query(FETCH_AVAILABLE_GENRES_SQL,
+                rs -> WordUtils.capitalizeFully(rs.getString(1)));
     }
 
 
     public List<Movie> fetchMovies() {
-        return queryBuilder.query(FETCH_MOVIES_SQL, rs -> new Movie(rs.getInt("movie_id"), rs.getString("title"), rs.getString("genres")));
+
+        return queryBuilder.query(FETCH_MOVIES_SQL,
+                rs -> new Movie(
+                        rs.getInt("movie_id"),
+                        rs.getString("title"),
+                        rs.getString("genres")));
     }
 
     public List<Genre> fetchAllGenres() {
-        return queryBuilder.query(FETCH_ALL_GENRES_SQL, rs -> new Genre(rs.getInt("genre_id"), rs.getString("genre")));
+        return queryBuilder.query(FETCH_ALL_GENRES_SQL, rs -> new Genre(
+                rs.getInt("genre_id"),
+                rs.getString("genre")));
     }
 
 
     public Optional<String> fetchMovieTitle(int movieId) {
-        return queryBuilder.query(FETCH_MOVIE_TITLE_SQL, rs -> rs.getString("title"), movieId).stream().findFirst();
+        return queryBuilder.query(FETCH_MOVIE_TITLE_SQL, rs ->
+                                rs.getString("title"),
+                        movieId)
+                .stream().findFirst();
     }
 
     public List<String> fetchMovieGenres(int movieId) {
-        return queryBuilder.query(FETCH_MOVIE_GENRES_SQL, rs -> rs.getString("genre"), movieId);
+        return queryBuilder.query(FETCH_MOVIE_GENRES_SQL, rs ->
+                        rs.getString("genre"),
+                movieId);
     }
+
 
 
     public boolean deleteRecord(String tableName, String idField, int id) {
         RecordValidator.validateDelete(tableName, idField);
+
         String sql = String.format(DELETE_SQL, tableName, idField);
-        return executeUpdate(sql, s -> s.setInt(1, id)) != 0;
+
+        int rowsAffected = executeUpdate(sql, stmt ->
+                stmt.setInt(1, id)
+        );
+
+        return rowsAffected > 0;
     }
-
-
 
     public void addGenresToMovie(int movieId, List<Integer> genreIds) {
         try (var con = getConnection();
@@ -143,7 +172,6 @@ public final class MovieDatabase {
             stmt.executeBatch(); // Execute all at once
 
         } catch (SQLException ex) {
-
             printErrorMessage.accept(ex.getMessage());
         }
     }
@@ -151,9 +179,9 @@ public final class MovieDatabase {
 
     public void updateMovieTitle(String newTitle, int movieId) {
         if (newTitle == null || newTitle.isBlank()) throw new IllegalArgumentException("Movie title cannot be empty");
-        SQLConsumer<PreparedStatement> parameterSetter = s -> {
-            s.setString(1, newTitle);
-            s.setInt(2, movieId);
+        SQLConsumer<PreparedStatement> parameterSetter = stmt -> {
+            stmt.setString(1, newTitle);
+            stmt.setInt(2, movieId);
         };
 
         int affectedRows = executeUpdate(UPDATE_MOVIE_TITLE_SQL, parameterSetter);
@@ -163,14 +191,14 @@ public final class MovieDatabase {
     }
 
     public boolean addMovieWithGenres(String title, Set<Integer> genreIds) {
-        List<String> errors = MovieFormValidator.validate(title, genreIds);
+        var errors = MovieFormValidator.validate(title, genreIds);
         if (!errors.isEmpty())
             throw new IllegalArgumentException("Cannot add the movie because of the following: " + errors);
 
         try (var con = getConnection();
              var stmt = con.prepareCall(ADD_MOVIE_WITH_GENRES_SQL)) {
             stmt.setString(1, title);
-            stmt.setArray(2,  con.createArrayOf("INTEGER", genreIds.toArray(new Integer[0])));
+            stmt.setArray(2, con.createArrayOf("INTEGER", genreIds.toArray(new Integer[0])));
             stmt.execute();  // use execute() for procedures
             return true;
 
