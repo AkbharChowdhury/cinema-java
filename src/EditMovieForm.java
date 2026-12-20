@@ -23,7 +23,7 @@ public class EditMovieForm extends JFrame {
     private final MainMenu mainMenu;
     private final int MOVIE_ID;
     private final MovieDatabase db;
-    private final List<String> originalSelectedGenres;
+    private final List<String> initialSelectedGenres;
     private final String MOVIE_TITLE;
     private final List<Genre> genres;
     private final JTextField txtTitle = new JTextField(40);
@@ -40,28 +40,29 @@ public class EditMovieForm extends JFrame {
 
     private Checkbox createCheckbox(Genre genre) {
         Checkbox checkbox = new Checkbox(genre.name());
-        checkbox.setState(originalSelectedGenres.contains(genre.name()));
+        checkbox.setState(initialSelectedGenres.contains(genre.name()));
         return checkbox;
 
     }
 
     public EditMovieForm(MainMenu mainMenuForm, int movieId) {
+        mainMenu = mainMenuForm;
         db = MovieDatabase.getInstance();
         genres = db.fetchAllGenres();
+
         MOVIE_ID = movieId;
         MOVIE_TITLE = db.fetchMovieTitle(MOVIE_ID).orElse("Movie title not found");
         btnUndoTitle = ButtonFactory.createButton("Undo title", _ -> txtTitle.setText(MOVIE_TITLE));
-        originalSelectedGenres = List.copyOf(db.fetchMovieGenres(MOVIE_ID));
-        btnUpdateMovie.setToolTipText("Save changes to the movie");
-        btnUndoGenre.setToolTipText("Undo changes to genres");
-        btnUndoTitle.setToolTipText("Undo changes to the title");
-        mainMenu = mainMenuForm;
-        txtTitle.setText(MOVIE_TITLE);
-        setTitle("Edit Movie");
-        JPanel panel = new JPanel();
-        JPanel top = PanelFactory.leftFlowPanelWithPadding();
 
+        initialSelectedGenres = List.copyOf(db.fetchMovieGenres(MOVIE_ID));
+        txtTitle.setText(MOVIE_TITLE);
+
+        JPanel panel = new JPanel();
+
+        JPanel top = PanelFactory.leftFlowPanelWithPadding();
         JPanel middle = new JPanel();
+        JPanel bottom = new JPanel();
+
         panel.setLayout(new BorderLayout());
 
         top.add(new JLabel("Movie"));
@@ -70,40 +71,50 @@ public class EditMovieForm extends JFrame {
         top.add(btnUndoGenre);
 
         middle.setLayout(new GridLayout(genres.size(), 2));
+        bottom.add(btnUpdateMovie);
 
         genreCheckboxes = createGenreCheckboxes();
         genreCheckboxes.forEach(middle::add);
 
         panel.add(top, BorderLayout.NORTH);
         panel.add(middle, BorderLayout.CENTER);
-        panel.add(btnUpdateMovie, BorderLayout.SOUTH);
+        panel.add(bottom, BorderLayout.SOUTH);
+
         setContentPane(panel);
 
         configureWindow();
+        configureToolTips();
+        displayInitialSelectedGenres();
 
-        showOriginalSelectedGenres();
+    }
+
+    private void configureToolTips() {
+        btnUpdateMovie.setToolTipText("Save changes to the movie");
+        btnUndoGenre.setToolTipText("Undo changes to genres");
+        btnUndoTitle.setToolTipText("Undo changes to the title");
 
     }
 
     private void configureWindow() {
+        setTitle("Edit Movie");
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         setSize(800, 400);
     }
 
     private void undoGenreSelection() {
         resetGenreSelection();
-        showOriginalSelectedGenres();
+        displayInitialSelectedGenres();
     }
 
     private void resetGenreSelection() {
         genreCheckboxes.forEach(cb -> cb.setState(false));
     }
 
-    private void showOriginalSelectedGenres() {
-        genreCheckboxes.forEach(checkbox -> checkbox.setState(originalSelectedGenres.contains(checkbox.getLabel())));
-
+    private void displayInitialSelectedGenres() {
+        genreCheckboxes.forEach(checkbox ->
+                checkbox.setState(initialSelectedGenres.contains(checkbox.getLabel()))
+        );
     }
-
 
     private void updateMovieAction() {
         if (!MovieFormValidator.validateForm(txtTitle, genreCheckboxes)) return;

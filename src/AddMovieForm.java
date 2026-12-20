@@ -30,13 +30,15 @@ public class AddMovieForm extends JFrame {
         genres = db.fetchAllGenres();
         mainMenu = mainMenuForm;
 
+        JPanel panel = new JPanel();
         JPanel top = PanelFactory.leftFlowPanelWithPadding();
-
         JPanel middle = new JPanel();
+        JPanel bottom = new JPanel();
 
         btnAddMovie.setToolTipText("Add a new movie with the selected genres");
-        setTitle("Add Movie");
-        JPanel panel = new JPanel();
+
+        bottom.add(btnAddMovie);
+
         panel.setLayout(new BorderLayout());
 
         top.add(new JLabel("Movie"));
@@ -48,20 +50,19 @@ public class AddMovieForm extends JFrame {
 
         panel.add(top, BorderLayout.NORTH);
         panel.add(middle, BorderLayout.CENTER);
-        panel.add(btnAddMovie, BorderLayout.SOUTH);
+        panel.add(bottom, BorderLayout.SOUTH);
 
         setContentPane(panel);
-        setDefaultCloseOperation(MainMenuState.getCloseOperation());
-
         configureWindow();
 
     }
 
     private void configureWindow() {
+        setTitle("Add Movie");
         setSize(400, 400);
         WindowUtils.applyAutofocus.accept(txtTitle);
+        setDefaultCloseOperation(MainMenuState.getCloseOperation());
         setVisible(true);
-
     }
 
 
@@ -69,6 +70,7 @@ public class AddMovieForm extends JFrame {
         if (!MovieFormValidator.validateForm(txtTitle, genreCheckboxes)) {
             return;
         }
+
         List<Genre> selectedGenres = GenreSelectionUtils.getSelectedGenres(genreCheckboxes, genres);
         List<Integer> selectedGenreIds = GenreSelectionUtils.getSelectedGenreIds(selectedGenres);
         boolean hasAddedMovie = db.addMovieWithGenres(txtTitle.getText().trim(), new HashSet<>(selectedGenreIds));

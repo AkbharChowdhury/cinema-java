@@ -1,4 +1,5 @@
 import enums.MovieTable;
+
 import java.awt.BorderLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -11,23 +12,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Vector;
-import javax.swing.DefaultComboBoxModel;
-import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.JTextField;
-import javax.swing.ListSelectionModel;
-import javax.swing.SwingUtilities;
+import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+
 import models.ButtonFactory;
 import models.GenreSelectionUtils;
 import models.Messages;
 import models.Movie;
 import models.SearchMovies;
+
 import java.util.function.BooleanSupplier;
 
 public class MainMenu extends JFrame implements ActionListener {
@@ -44,6 +37,8 @@ public class MainMenu extends JFrame implements ActionListener {
     private final JTextField txtTitle = new JTextField(40);
     private final JComboBox<String> comboBoxGenres = new JComboBox<>();
     private final JTable table = new JTable();
+
+
     private final DefaultTableModel tableModel = new DefaultTableModel(new String[]{"Title", "Genres"}, 0) {
         @Override
         public boolean isCellEditable(int row, int column) {
@@ -75,7 +70,7 @@ public class MainMenu extends JFrame implements ActionListener {
         search = new SearchMovies(movies);
         buttonToolTips();
         tableProperties();
-        comboBoxGenres.setModel(new DefaultComboBoxModel<>(new Vector<>(getGenres())));
+        comboBoxGenres.setModel(getGenresModel());
 
         configureWindow();
 
@@ -162,8 +157,7 @@ public class MainMenu extends JFrame implements ActionListener {
     private void openExistingForm(JFrame existing) {
         existing.toFront();
         existing.requestFocus();
-        existing.setState(JFrame.NORMAL); // if minimized
-
+        existing.setState(JFrame.NORMAL); // if minimize;
 
     }
 
@@ -191,14 +185,31 @@ public class MainMenu extends JFrame implements ActionListener {
     }
 
     private void removeMovieAction() {
+
         if (isSelectionRequired.getAsBoolean()) {
             showMovieRequiredMessage();
             return;
         }
 
         int movieId = getSelectedMovieId();
-        if (movieId == 0) return;
-        removeMovie(movieId);
+        if (!Messages.hasConfirmed.apply("Are you sure you want to remove this movie?")) {
+            return;
+        }
+        if (hasMovieBeenDeleted(movieId)){
+            movies = db.fetchMovies();
+            search.setMovies(movies);
+            refreshTable();
+            int prevGenre = comboBoxGenres.getSelectedIndex();
+            comboBoxGenres.setModel(getGenresModel());
+            comboBoxGenres.setSelectedIndex(prevGenre);
+
+        }
+
+
+    }
+
+    private ComboBoxModel<String> getGenresModel() {
+        return new DefaultComboBoxModel<>(new Vector<>(getGenres()));
     }
 
     private final BooleanSupplier isSelectionRequired = () -> table.getSelectedRow() == -1;
@@ -222,20 +233,14 @@ public class MainMenu extends JFrame implements ActionListener {
     }
 
 
-    private void removeMovie(int movieId) {
-        if (!Messages.hasConfirmed.apply("Are you sure you want to remove this movie?")) return;
-        deleteMovie(movieId);
-        comboBoxGenres.setModel(new DefaultComboBoxModel<>(new Vector<>(getGenres())));
-    }
-
-    private void deleteMovie(int movieId) {
-        boolean deleted = MovieSchema.deleteMovie(MovieTable.MOVIES, movieId, db);
-        if (!deleted) {
+    private boolean hasMovieBeenDeleted(int movieId) {
+        boolean movieDeleted = MovieSchema.deleteMovie(MovieTable.MOVIES, movieId, db);
+        if (!movieDeleted) {
             Messages.showError.accept("Movie error", "Cannot delete movie");
-            return;
+            return false;
         }
-        search.setMovies(db.fetchMovies());
-        refreshTable();
+        return true;
+
     }
 
 

@@ -23,6 +23,7 @@ public final class SearchMovies {
     public SearchMovies(List<Movie> movieList) {
         movies = movieList;
     }
+
     /**
      * Returns a filtered list of movies matching the current title and genre.
      */

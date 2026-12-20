@@ -4,7 +4,6 @@ import interfaces.SQLConsumer;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
@@ -135,8 +134,7 @@ public final class MovieDatabase {
 
     public Optional<String> fetchMovieTitle(int movieId) {
         return queryBuilder.query(FETCH_MOVIE_TITLE_SQL, rs ->
-                                rs.getString("title"),
-                        movieId)
+                                rs.getString("title"), movieId)
                 .stream().findFirst();
     }
 
