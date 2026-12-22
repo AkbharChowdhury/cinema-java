@@ -117,14 +117,18 @@ public class EditMovieForm extends JFrame {
     }
 
     private void updateMovieAction() {
-        if (!MovieFormValidator.validateForm(txtTitle, genreCheckboxes)) return;
+        if (!MovieFormValidator.validateForm(txtTitle, genreCheckboxes))
+            return;
         updateMovie();
     }
 
 
     private void updateMovie() {
+
         db.updateMovieTitle(txtTitle.getText().trim(), MOVIE_ID);
-        MovieSchema.deleteMovie(MovieTable.MOVIE_GENRES, MOVIE_ID, db);
+
+        var params = new DeleteMovieParams(MovieTable.MOVIE_GENRES, MOVIE_ID, db);
+        MovieSchema.deleteMovie(params);
         List<Genre> selectedGenres = GenreSelectionUtils.getSelectedGenres(genreCheckboxes, genres);
         List<Integer> selectedGenreIds = GenreSelectionUtils.getSelectedGenreIds(selectedGenres);
         db.addGenresToMovie(MOVIE_ID, selectedGenreIds);

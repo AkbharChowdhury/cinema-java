@@ -234,7 +234,10 @@ public class MainMenu extends JFrame implements ActionListener {
 
 
     private boolean hasMovieBeenDeleted(int movieId) {
-        boolean movieDeleted = MovieSchema.deleteMovie(MovieTable.MOVIES, movieId, db);
+
+        var params = new DeleteMovieParams(MovieTable.MOVIES, movieId, db);
+
+        boolean movieDeleted = MovieSchema.deleteMovie(params);
         if (!movieDeleted) {
             Messages.showError.accept("Movie error", "Cannot delete movie");
             return false;

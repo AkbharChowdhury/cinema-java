@@ -1,11 +1,12 @@
-import enums.MovieTable;
 
 public final class MovieSchema {
     private MovieSchema() {
     }
 
-    public static boolean deleteMovie(MovieTable table, int movieId, MovieDatabase db) {
-        return db.deleteRecord(table.getName(), "movie_id", movieId);
+
+    public static boolean deleteMovie(DeleteMovieParams p) {
+        var table = p.table();
+        return p.db().deleteRecord(table.getName(), table.getPrimaryKey(), p.movieId());
     }
 
 }
