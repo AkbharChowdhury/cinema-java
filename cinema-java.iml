@@ -12,6 +12,7 @@
           <root url="jar://$MODULE_DIR$/commons-lang3-3.0.jar!/" />
           <root url="jar://$MODULE_DIR$/HikariCP-5.0.1.jar!/" />
           <root url="jar://$MODULE_DIR$/lombok.jar!/" />
+          <root url="file://$MODULE_DIR$/out" />
           <root url="jar://$MODULE_DIR$/postgresql-42.7.4.jar!/" />
           <root url="jar://$MODULE_DIR$/slf4j-api-2.0.12.jar!/" />
           <root url="jar://$MODULE_DIR$/slf4j-simple-2.0.12.jar!/" />
@@ -23,6 +24,6 @@
       </library>
     </orderEntry>
     <orderEntry type="sourceFolder" forTests="false" />
-    <orderEntry type="library" name="cinema_java" level="project" />
+    <orderEntry type="library" name="cinema-java" level="project" />
   </component>
 </module>
